@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>Daily Growth System — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2a;
+    --surface3: #252535;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #5a5a78;
+    --radius: 12px;
+    --glow: 0 0 20px rgba(124, 106, 247, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124,106,247,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 100%, rgba(232,93,138,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: calc(32px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px));
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 8vw, 72px);
+    letter-spacing: 2px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header-left p {
+    font-size: 13px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* MONTH TABS */
+  .month-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .month-tab {
+    padding: 8px 20px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .month-tab:hover { border-color: var(--accent); color: var(--text); }
+
+  .month-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(124, 106, 247, 0.4);
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-color, var(--accent));
+    opacity: 0.8;
+  }
+
+  .stat-card .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--card-color, var(--accent));
+  }
+
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  /* HABIT LEGEND */
+  .habits-legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .habit-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    font-size: 11px;
+    color: var(--text2);
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .habit-badge:hover { border-color: var(--border); color: var(--text); }
+  .habit-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* DAY CARDS GRID */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  .day-card:hover {
+    border-color: var(--surface3);
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+  }
+
+  .day-card.today {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(124,106,247,0.3), var(--glow);
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-date { display: flex; align-items: center; gap: 10px; }
+
+  .day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text2);
+    min-width: 36px;
+  }
+
+  .day-card.today .day-num { color: var(--accent); }
+
+  .day-meta { display: flex; flex-direction: column; }
+
+  .day-weekday {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .day-full-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  .today-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .day-progress-ring { display: flex; align-items: center; gap: 8px; }
+
+  .ring-wrap { position: relative; width: 38px; height: 38px; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+
+  .ring-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text2);
+  }
+
+  /* HABITS LIST */
+  .habits-list {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+
+  .habit-row:hover { background: var(--surface2); }
+
+  /* Left: checkbox + icon + name — clickable area */
+  .habit-check-area {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    width: 170px;
+  }
+
+  .habit-checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .habit-row.done .habit-checkbox {
+    border-color: var(--hc);
+    background: var(--hc);
+  }
+
+  .habit-row.done .habit-checkbox::after {
+    content: '✓';
+    font-size: 11px;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .habit-icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
+
+  .habit-name {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.3;
+    transition: color 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .habit-row.done .habit-name { color: var(--text); }
+
+  /* Right: detail input */
+  .habit-detail { flex: 1; min-width: 0; }
+
+  .habit-detail input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 4px;
+    outline: none;
+    transition: border-color 0.2s, color 0.2s;
+    caret-color: var(--accent);
+  }
+
+  .habit-detail input::placeholder { color: var(--text3); font-style: italic; }
+
+  .habit-detail input:focus {
+    border-bottom-color: var(--hc, var(--accent));
+    color: var(--text);
+  }
+
+  .habit-row.done .habit-detail input {
+    color: var(--text);
+    border-bottom-color: rgba(255,255,255,0.07);
+  }
+
+  /* DAILY NOTES */
+  .day-notes-wrap {
+    padding: 10px 12px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-notes-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+
+  .day-notes-wrap textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    resize: none;
+    outline: none;
+    transition: border 0.2s;
+    height: 56px;
+    line-height: 1.5;
+  }
+
+  .day-notes-wrap textarea:focus { border-color: var(--accent); }
+  .day-notes-wrap textarea::placeholder { color: var(--text3); font-style: italic; }
+
+  /* MONTHLY SUMMARY */
+  .monthly-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .monthly-summary h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 16px;
+  }
+
+  .habit-bars { display: flex; flex-direction: column; gap: 10px; }
+
+  .habit-bar-row { display: flex; align-items: center; gap: 12px; }
+
+  .habit-bar-label {
+    font-size: 11px;
+    color: var(--text2);
+    width: 150px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .habit-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .habit-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .habit-bar-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    width: 36px;
+    text-align: right;
+  }
+
+  .overall-ring-section {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .big-ring { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+  .big-ring svg { transform: rotate(-90deg); }
+
+  .big-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .big-ring-label .pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .big-ring-label .lbl {
+    font-size: 9px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .overall-stats { display: flex; flex-wrap: wrap; gap: 20px; }
+
+  .ost .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .ost .lbl {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* HEATMAP */
+  .heatmap-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+  }
+
+  .heatmap-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 14px;
+  }
+
+  .heatmap-grid { display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .heatmap-cell {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.1s;
+    position: relative;
+  }
+
+  .heatmap-cell:hover { transform: scale(1.3); z-index: 10; }
+
+  .heatmap-cell-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--text3);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding-left: 12px; padding-right: 12px; }
+    .habit-detail input { font-size: 12px; padding: 4px; }
+    .days-grid { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .habit-check-area { width: 140px; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-card { animation: fadeIn 0.3s ease both; }
+  .day-card:nth-child(1)  { animation-delay: 0.02s; }
+  .day-card:nth-child(2)  { animation-delay: 0.04s; }
+  .day-card:nth-child(3)  { animation-delay: 0.06s; }
+  .day-card:nth-child(4)  { animation-delay: 0.08s; }
+  .day-card:nth-child(5)  { animation-delay: 0.10s; }
+  .day-card:nth-child(6)  { animation-delay: 0.12s; }
+  .day-card:nth-child(n+7){ animation-delay: 0.14s; }
+
+  @keyframes checkPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  .check-anim { animation: checkPop 0.22s cubic-bezier(0.4,0,0.2,1); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Daily Growth<br>System</h1>
+      <p>Personal Progress Tracker — 2026</p>
+    </div>
+  </div>
+
+  <div class="month-tabs"    id="monthTabs"></div>
+  <div class="stats-strip"   id="statsStrip"></div>
+  <div class="monthly-summary" id="monthlySummary"></div>
+  <div class="heatmap-section" id="heatmapSection"></div>
+  <div class="habits-legend" id="habitsLegend"></div>
+  <div class="days-grid"     id="daysGrid"></div>
+
+</div>
+<script>
+// ============================================================
+// HABITS
+// ============================================================
+const HABITS = [
+  { id:'wake',    label:'Early Wake-Up',      icon:'🌅', color:'#7c6af7', ph:'Wake time...' },
+  { id:'sport',   label:'Sport (1 hr)',        icon:'🏃', color:'#e85d8a', ph:'Activity...' },
+  { id:'reading', label:'Reading (50 pages)',  icon:'📚', color:'#38d9a9', ph:'Book / pages...' },
+  { id:'writing', label:'Writing (2 pages)',   icon:'✍️', color:'#f59f00', ph:'Topic...' },
+  { id:'science', label:'Article / Book',      icon:'🔬', color:'#4dabf7', ph:'Title...' },
+  { id:'chem',    label:'Chemistry (30 min)',  icon:'⚗️', color:'#f783ac', ph:'Chapter / topic...' },
+  { id:'podcast', label:'Podcast / Audiobook', icon:'🎧', color:'#a9e34b', ph:'Episode / title...' },
+  { id:'call',    label:'Family Calls',        icon:'📞', color:'#ffa94d', ph:'Who did you call...' },
+  { id:'water',   label:'Water (3 litres)',    icon:'💧', color:'#74c0fc', ph:'Amount...' },
+  { id:'kids',    label:'Time with Kids',      icon:'👨‍👧', color:'#da77f2', ph:'Activity...' },
+  { id:'pray',    label:'Prayer (5x)',         icon:'🤲', color:'#63e6be', ph:'Notes...' },
+];
+
+// ============================================================
+// MONTHS
+// ============================================================
+const MONTHS = [
+  { name:'January',  key:'jan', month:1, year:2026, count:31 },
+  { name:'February', key:'feb', month:2, year:2026, count:28 },
+  { name:'March',    key:'mar', month:3, year:2026, count:31 },
+  { name:'April',    key:'apr', month:4, year:2026, count:30 },
+].map(m => ({ ...m, days: Array.from({length:m.count}, (_,i) => ({day:i+1, month:m.month, year:m.year})) }));
+
+// ============================================================
+// EXCEL SEED DATA
+// ============================================================
+const SEED = {
+  jan: {
+    2:  { habits:{wake:true,podcast:true,water:true,pray:true},
+          details:{podcast:'YT - Dijital Cagda Insan Kalabilmek',water:'3 lt',pray:'1,2,3,4,5'},
+          note:'CV to Simon Carter (Dubai Petroleum) • Friday Prayer • Hayatin Anlami - Schopenhauer' },
+    23: { note:'Ayta Sozeri Concert @ Jolly Joker' },
+    24: { note:'Parents in Law arrive at Ankara - ASTI' },
+    27: { habits:{wake:true,podcast:true},
+          details:{podcast:'TP Akademi - Dijital Is Cevikligi'} },
+  },
+  feb: {
+    1: { habits:{wake:true,water:true}, details:{water:'3 lt'} },
+  },
+  mar: {
+    3: { habits:{wake:true,reading:true,chem:true,podcast:true,call:true,water:true,kids:true,pray:true},
+         details:{
+           reading:"A'mak-i Hayal - Filibeli Ahmet Hilmi",
+           chem:'Day 9 - Failure Mechanisms & Forensic Root Cause Analysis',
+           podcast:'TP Akademi - Yaraticilikla Ogrenme / Baris Ozcan 111 Hz',
+           call:'Kazim Erden Karaoglanli • Tobeshco',
+           water:'3 lt', kids:'Dinner, fruits, chat', pray:'1,2,3,4,5'
+         },
+         note:'Caglar Cakiroglu ARAMCO - WhatsApp • Tina from Mikem Chemical' },
+    4: { habits:{wake:true,sport:true,reading:true,chem:true,podcast:true,call:true,water:true,kids:true,pray:true},
+         details:{
+           sport:'Walking 30 minutes',
+           reading:"A'mak-i Hayal - Filibeli Ahmet Hilmi",
+           chem:'Day 10 - Long-Term Integrity & Production Optimization',
+           podcast:'TP Akademi - Yapici Elestiri',
+           call:'Kazim Erden Karaoglanli',
+           water:'3 lt', kids:'Dinner, studying, reading together', pray:'1,2,3,4,5'
+         } },
+    5: { habits:{wake:true,reading:true,writing:true,podcast:true,call:true,water:true,kids:true,pray:true},
+         details:{
+           reading:"A'mak-i Hayal - Filibeli Ahmet Hilmi",
+           writing:'Gains of Inactive Times',
+           podcast:'TP Akademi - Degisime Uyum Sagla / YT BESSER SPRECHEN',
+           call:'Mother',
+           water:'3 lt', kids:'Dinner, fruit, studying, reading', pray:'1,2,3,4,6'
+         } },
+    6: { habits:{wake:true} },
+  },
+  apr: {
+    1: { habits:{wake:true,water:true}, details:{water:'3 lt'} },
+  },
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentMonth = 2;
+let data = {};
+
+function loadData() {
+  try { const s = localStorage.getItem('dgs2026_v4'); if(s) data = JSON.parse(s); } catch(e){}
+  MONTHS.forEach(m => {
+    if(!data[m.key]) data[m.key] = {};
+    const seed = SEED[m.key] || {};
+    m.days.forEach(d => {
+      if(!data[m.key][d.day]) {
+        const s = seed[d.day] || {};
+        data[m.key][d.day] = { habits:{...(s.habits||{})}, details:{...(s.details||{})}, note:s.note||'' };
+      }
+    });
+  });
+}
+
+function saveData() {
+  try { localStorage.setItem('dgs2026_v4', JSON.stringify(data)); } catch(e){}
+}
+
+function getDay(mk, day) {
+  if(!data[mk]) data[mk]={};
+  if(!data[mk][day]) data[mk][day]={habits:{},details:{},note:''};
+  return data[mk][day];
+}
+
+function isHabitDone(mk, day, id) { return !!(getDay(mk,day).habits[id]); }
+
+function toggleHabit(mk, day, id) {
+  const d = getDay(mk,day);
+  d.habits[id] = !d.habits[id];
+  saveData();
+}
+
+function getDayScore(mk, day) { return HABITS.filter(h => isHabitDone(mk,day,h.id)).length; }
+
+function saveDetail(mk, day, id, val) { getDay(mk,day).details[id]=val; saveData(); }
+function saveDayNote(mk, day, val)    { getDay(mk,day).note=val; saveData(); }
+
+// ============================================================
+// RENDER HELPERS
+// ============================================================
+const WDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function isToday(y,m,d) {
+  const n=new Date(); return n.getFullYear()===y && n.getMonth()+1===m && n.getDate()===d;
+}
+
+function ring(pct,sz,r,col) {
+  const c=2*Math.PI*r, dash=(pct/100)*c;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#1c1c2a" stroke-width="3"/>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="3"
+      stroke-dasharray="${dash} ${c}" stroke-linecap="round" style="transition:stroke-dasharray .5s ease"/>
+  </svg>`;
+}
+
+function bigRing(pct,sz,r,col) {
+  const c=2*Math.PI*r, dash=(pct/100)*c;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#1c1c2a" stroke-width="6"/>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="6"
+      stroke-dasharray="${dash} ${c}" stroke-linecap="round" style="transition:stroke-dasharray .8s ease"/>
+  </svg>`;
+}
+
+function pctCol(p) { return p>=80?'#38d9a9':p>=50?'#f59f00':p>0?'#e85d8a':'#3a3a4d'; }
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  renderTabs(); renderStats(); renderSummary(); renderHeatmap(); renderLegend(); renderDays();
+}
+
+function renderTabs() {
+  document.getElementById('monthTabs').innerHTML = MONTHS.map((m,i) =>
+    `<button class="month-tab ${i===currentMonth?'active':''}" onclick="switchMonth(${i})">${m.name}</button>`
+  ).join('');
+}
+
+function switchMonth(i) { currentMonth=i; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function renderStats() {
+  const m = MONTHS[currentMonth];
+  const now = new Date();
+  const isCur = now.getFullYear()===2026 && now.getMonth()===currentMonth;
+  const td = now.getDate();
+  let tp=0,done=0,perfect=0,active=0,maxS=0,curS=0;
+  m.days.forEach(d => {
+    if(isCur && d.day>td) return;
+    const s=getDayScore(m.key,d.day);
+    tp+=HABITS.length; done+=s;
+    if(s===HABITS.length){perfect++;curS++;if(curS>maxS)maxS=curS;}else curS=0;
+    if(s>0) active++;
+  });
+  const p=tp?Math.round(done/tp*100):0;
+  document.getElementById('statsStrip').innerHTML=`
+    <div class="stat-card" style="--card-color:#7c6af7">
+      <div class="stat-value">${p}%</div><div class="stat-label">Monthly Completion</div>
+      <div class="stat-sub">${done} / ${tp} tasks</div></div>
+    <div class="stat-card" style="--card-color:#38d9a9">
+      <div class="stat-value">${perfect}</div><div class="stat-label">Perfect Days</div>
+      <div class="stat-sub">All habits completed</div></div>
+    <div class="stat-card" style="--card-color:#e85d8a">
+      <div class="stat-value">${active}</div><div class="stat-label">Active Days</div>
+      <div class="stat-sub">At least 1 habit done</div></div>
+    <div class="stat-card" style="--card-color:#f59f00">
+      <div class="stat-value">${maxS}</div><div class="stat-label">Best Streak</div>
+      <div class="stat-sub">Current: ${curS} days</div></div>`;
+}
+
+function renderSummary() {
+  const m = MONTHS[currentMonth];
+  const now = new Date();
+  const isCur = now.getFullYear()===2026 && now.getMonth()===currentMonth;
+  const past = m.days.filter(d => !isCur || d.day<=now.getDate());
+  const total = past.length;
+  const bars = HABITS.map(h => {
+    const done = past.filter(d=>isHabitDone(m.key,d.day,h.id)).length;
+    return { h, done, pct: total?Math.round(done/total*100):0 };
+  });
+  const td = bars.reduce((s,b)=>s+b.done,0);
+  const tp = total*HABITS.length;
+  const op = tp?Math.round(td/tp*100):0;
+  document.getElementById('monthlySummary').innerHTML=`
+    <h3>Habit Analysis — ${m.name}</h3>
+    <div class="habit-bars">
+      ${bars.map(({h,done,pct})=>`
+        <div class="habit-bar-row">
+          <div class="habit-bar-label"><span>${h.icon}</span><span style="font-size:10px">${h.label}</span></div>
+          <div class="habit-bar-track"><div class="habit-bar-fill" style="width:${pct}%;background:${h.color}"></div></div>
+          <div class="habit-bar-pct">${pct}%</div>
+        </div>`).join('')}
+    </div>
+    <div class="overall-ring-section">
+      <div class="big-ring">${bigRing(op,100,40,'#7c6af7')}
+        <div class="big-ring-label"><span class="pct">${op}%</span><span class="lbl">OVERALL</span></div></div>
+      <div class="overall-stats">
+        <div class="ost"><div class="val">${total}</div><div class="lbl">Days Elapsed</div></div>
+        <div class="ost"><div class="val">${td}</div><div class="lbl">Completed</div></div>
+        <div class="ost"><div class="val">${tp-td}</div><div class="lbl">Missed</div></div>
+        <div class="ost"><div class="val">${m.days.length-total}</div><div class="lbl">Days Left</div></div>
+      </div>
+    </div>`;
+}
+
+function renderHeatmap() {
+  const m = MONTHS[currentMonth];
+  const now = new Date();
+  const isCur = now.getFullYear()===2026 && now.getMonth()===currentMonth;
+  const td = now.getDate();
+  const cells = m.days.map(d=>{
+    const past = !isCur || d.day<=td;
+    const s = past ? getDayScore(m.key,d.day) : -1;
+    const alpha = s<0 ? 0 : 0.1+(s/HABITS.length)*0.85;
+    const bg = s<0 ? '#1c1c2a' : `rgba(124,106,247,${alpha})`;
+    return `<div class="heatmap-cell" style="background:${bg}"
+      title="${m.name} ${d.day}: ${s<0?'Upcoming':s+'/'+HABITS.length+' habits'}"
+      onclick="scrollToDay(${d.day})"><span class="heatmap-cell-label">${d.day}</span></div>`;
+  }).join('');
+  document.getElementById('heatmapSection').innerHTML=`
+    <h3>Month Map — ${m.name} 2026</h3>
+    <div class="heatmap-grid">${cells}</div>`;
+}
+
+function scrollToDay(d) {
+  const el=document.getElementById(`day-${d}`);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function renderLegend() {
+  document.getElementById('habitsLegend').innerHTML=HABITS.map(h=>
+    `<div class="habit-badge"><span class="habit-dot" style="background:${h.color}"></span>${h.icon} ${h.label}</div>`
+  ).join('');
+}
+
+function renderDays() {
+  const m = MONTHS[currentMonth];
+  const now = new Date();
+  const isCur = now.getFullYear()===2026 && now.getMonth()===currentMonth;
+  const td = now.getDate();
+
+  document.getElementById('daysGrid').innerHTML = m.days.map(d => {
+    const date = new Date(d.year, d.month-1, d.day);
+    const weekday = WDAYS[date.getDay()];
+    const isPast = !isCur || d.day<=td;
+    const today = isToday(d.year, d.month, d.day);
+    const score = getDayScore(m.key, d.day);
+    const pct   = Math.round(score/HABITS.length*100);
+    const col   = pctCol(pct);
+    const dd    = getDay(m.key, d.day);
+
+    const habitsHtml = HABITS.map(h => {
+      const done   = isHabitDone(m.key, d.day, h.id);
+      const detail = esc((dd.details && dd.details[h.id]) || '');
+      return `
+      <div class="habit-row ${done?'done':''}" id="hr-${m.key}-${d.day}-${h.id}" style="--hc:${h.color}">
+        <div class="habit-check-area" onclick="handleToggle(event,'${m.key}',${d.day},'${h.id}')">
+          <div class="habit-checkbox"></div>
+          <span class="habit-icon">${h.icon}</span>
+          <span class="habit-name">${h.label}</span>
+        </div>
+        <div class="habit-detail">
+          <input type="text" value="${detail}" placeholder="${esc(h.ph)}"
+            style="--hc:${h.color}"
+            onchange="saveDetail('${m.key}',${d.day},'${h.id}',this.value)"
+            onclick="event.stopPropagation()"/>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `
+    <div class="day-card ${today?'today':''}" id="day-${d.day}" style="opacity:${isPast?1:0.38}">
+      <div class="day-header">
+        <div class="day-date">
+          <div class="day-num">${String(d.day).padStart(2,'0')}</div>
+          <div class="day-meta">
+            <div class="day-weekday">${weekday}</div>
+            <div class="day-full-date">${d.day} ${m.name} ${d.year}</div>
+          </div>
+        </div>
+        <div class="day-progress-ring">
+          ${today?'<span class="today-badge">Today</span>':''}
+          <div class="ring-wrap" id="ring-${m.key}-${d.day}">
+            ${ring(pct,38,15,col)}
+            <div class="ring-pct">${score}/${HABITS.length}</div>
+          </div>
+        </div>
+      </div>
+      <div class="habits-list">${habitsHtml}</div>
+      <div class="day-notes-wrap">
+        <div class="day-notes-label">📌 Daily Notes</div>
+        <textarea placeholder="Add a note for this day..."
+          onchange="saveDayNote('${m.key}',${d.day},this.value)"
+        >${esc(dd.note||'')}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// TOGGLE
+// ============================================================
+function handleToggle(e, mk, day, id) {
+  e.currentTarget.classList.add('check-anim');
+  setTimeout(()=>e.currentTarget.classList.remove('check-anim'),250);
+  toggleHabit(mk, day, id);
+  const done = isHabitDone(mk, day, id);
+  const row = document.getElementById(`hr-${mk}-${day}-${id}`);
+  if(row) { done ? row.classList.add('done') : row.classList.remove('done'); }
+  const score = getDayScore(mk, day);
+  const pct   = Math.round(score/HABITS.length*100);
+  const wrap  = document.getElementById(`ring-${mk}-${day}`);
+  if(wrap) wrap.innerHTML = ring(pct,38,15,pctCol(pct))+`<div class="ring-pct">${score}/${HABITS.length}</div>`;
+  renderStats(); renderSummary(); renderHeatmap();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+const _now = new Date();
+if(_now.getFullYear()===2026){ const mo=_now.getMonth(); if(mo>=0&&mo<=3) currentMonth=mo; }
+loadData();
+render();
+</script>
+</body>
+</html>
